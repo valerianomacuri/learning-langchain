@@ -2,6 +2,7 @@ from langchain_text_splitters import (
     Language,
     RecursiveCharacterTextSplitter,
 )
+
 markdown_text = """ # 🦜🔗 LangChain ⚡ Building applications with LLMs through composability ⚡ ## Quick Install ```bash pip install langchain ``` As an open source project in a rapidly developing field, we are extremely open     to contributions. """
 
 md_splitter = RecursiveCharacterTextSplitter.from_language(
@@ -9,6 +10,7 @@ md_splitter = RecursiveCharacterTextSplitter.from_language(
 )
 
 md_docs = md_splitter.create_documents(
-    [markdown_text], [{"source": "https://www.langchain.com"}])
+    [markdown_text], [{"source": "https://www.langchain.com"}]
+)
 
 print(md_docs)

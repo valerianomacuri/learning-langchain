@@ -1,7 +1,13 @@
-from langchain.indexes import SQLRecordManager, index
-from langchain_postgres.vectorstores import PGVector
+# this file is compatible with langchain v1.0.0 and version of langchain librerary more recents
+
+from dotenv import load_dotenv
+from langchain_community.indexes._sql_record_manager import SQLRecordManager
+from langchain_core.documents import Document
+from langchain_core.indexing import index
 from langchain_openai import OpenAIEmbeddings
-from langchain.docstore.document import Document
+from langchain_postgres.vectorstores import PGVector
+
+load_dotenv()
 
 connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"
 collection_name = "my_docs"
@@ -25,16 +31,20 @@ record_manager.create_schema()
 
 # Create documents
 docs = [
-    Document(page_content='there are cats in the pond', metadata={
-             "id": 1, "source": "cats.txt"}),
-    Document(page_content='ducks are also found in the pond', metadata={
-             "id": 2, "source": "ducks.txt"}),
+    Document(
+        page_content="there are cats in the pond",
+        metadata={"id": 1, "source": "cats.txt"},
+    ),
+    Document(
+        page_content="ducks are also found in the pond",
+        metadata={"id": 2, "source": "ducks.txt"},
+    ),
 ]
 
 # Index the documents
 index_1 = index(
     docs,
-    record_manager,
+    record_manager,  # pyright: ignore[reportArgumentType]
     vectorstore,
     cleanup="incremental",  # prevent duplicate documents
     source_id_key="source",  # use the source field as the source_id
@@ -45,7 +55,7 @@ print("Index attempt 1:", index_1)
 # second time you attempt to index, it will not add the documents again
 index_2 = index(
     docs,
-    record_manager,
+    record_manager,  # pyright: ignore[reportArgumentType]
     vectorstore,
     cleanup="incremental",
     source_id_key="source",
@@ -59,7 +69,7 @@ docs[0].page_content = "I just modified this document!"
 
 index_3 = index(
     docs,
-    record_manager,
+    record_manager,  # pyright: ignore[reportArgumentType]
     vectorstore,
     cleanup="incremental",
     source_id_key="source",

@@ -1,16 +1,29 @@
+import uuid
+
+from dotenv import load_dotenv
 from langchain_community.document_loaders import TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
-from langchain_postgres.vectorstores import PGVector
+from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel
-from langchain_core.runnables import RunnablePassthrough
-from langchain_openai import ChatOpenAI
-from langchain_core.documents import Document
-from langchain.retrievers.multi_vector import MultiVectorRetriever
-from langchain.storage import InMemoryStore
-import uuid
+from langchain_core.stores import InMemoryStore
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_postgres.vectorstores import PGVector
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+load_dotenv()
+
+
+class SimpleMultiVectorRetriever:
+    def __init__(self, vectorstore, docstore, id_key="doc_id"):
+        self.vectorstore = vectorstore
+        self.docstore = docstore
+        self.id_key = id_key
+
+    def invoke(self, query: str, k: int = 3):
+        sub_docs = self.vectorstore.similarity_search(query, k=k)
+        ids = list(set(d.metadata[self.id_key] for d in sub_docs))
+        return self.docstore.mget(ids)
+
 
 connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"
 collection_name = "summaries"
@@ -29,8 +42,7 @@ prompt_text = "Summarize the following document:\n\n{doc}"
 
 prompt = ChatPromptTemplate.from_template(prompt_text)
 llm = ChatOpenAI(temperature=0, model="gpt-3.5-turbo")
-summarize_chain = {
-    "doc": lambda x: x.page_content} | prompt | llm | StrOutputParser()
+summarize_chain = {"doc": lambda x: x.page_content} | prompt | llm | StrOutputParser()
 
 # batch the chain across the chunks
 summaries = summarize_chain.batch(chunks, {"max_concurrency": 5})
@@ -47,7 +59,7 @@ store = InMemoryStore()
 id_key = "doc_id"
 
 # indexing the summaries in our vector store, whilst retaining the original documents in our document store:
-retriever = MultiVectorRetriever(
+retriever = SimpleMultiVectorRetriever(
     vectorstore=vectorstore,
     docstore=store,
     id_key=id_key,
@@ -70,8 +82,7 @@ retriever.vectorstore.add_documents(summary_docs)
 retriever.docstore.mset(list(zip(doc_ids, chunks)))
 
 # vector store retrieves the summaries
-sub_docs = retriever.vectorstore.similarity_search(
-    "chapter on philosophy", k=2)
+sub_docs = retriever.vectorstore.similarity_search("chapter on philosophy", k=2)
 
 print("sub docs: ", sub_docs[0].page_content)
 

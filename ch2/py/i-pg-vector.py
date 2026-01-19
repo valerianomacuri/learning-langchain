@@ -14,28 +14,29 @@ docker run \
 
 """
 
-from langchain_community.document_loaders import TextLoader
-from langchain_openai import OpenAIEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_postgres.vectorstores import PGVector
-from langchain_core.documents import Document
 import uuid
 
+from dotenv import load_dotenv
+from langchain_community.document_loaders import TextLoader
+from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
+from langchain_postgres.vectorstores import PGVector
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+load_dotenv()
 
 # See docker command above to launch a postgres instance with pgvector enabled.
 connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"
 
 # Load the document, split it into chunks
-raw_documents = TextLoader('./test.txt', encoding="utf-8").load()
-text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=1000, chunk_overlap=200)
+raw_documents = TextLoader("./test.txt", encoding="utf-8").load()
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 documents = text_splitter.split_documents(raw_documents)
 
 # Create embeddings for the documents
 embeddings_model = OpenAIEmbeddings()
 
-db = PGVector.from_documents(
-    documents, embeddings_model, connection=connection)
+db = PGVector.from_documents(documents, embeddings_model, connection=connection)
 
 results = db.similarity_search("query", k=4)
 
@@ -57,11 +58,13 @@ db.add_documents(
     ids=ids,
 )
 
-print("Documents added successfully.\n Fetched documents count:",
-      len(db.get_by_ids(ids)))
+print(
+    "Documents added successfully.\n Fetched documents count:", len(db.get_by_ids(ids))
+)
 
 print("Deleting document with id", ids[1])
-db.delete({"ids": ids})
+db.delete(ids=[ids[1]])
 
-print("Document deleted successfully.\n Fetched documents count:",
-      len(db.get_by_ids(ids)))
+print(
+    "Document deleted successfully.\n Fetched documents count:", len(db.get_by_ids(ids))
+)
