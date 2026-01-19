@@ -1,28 +1,17 @@
 import uuid
 
 from dotenv import load_dotenv
+from langchain_classic.retrievers.multi_vector import MultiVectorRetriever
+from langchain_classic.storage import InMemoryStore
 from langchain_community.document_loaders import TextLoader
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.stores import InMemoryStore
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_postgres.vectorstores import PGVector
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
-
-
-class SimpleMultiVectorRetriever:
-    def __init__(self, vectorstore, docstore, id_key="doc_id"):
-        self.vectorstore = vectorstore
-        self.docstore = docstore
-        self.id_key = id_key
-
-    def invoke(self, query: str, k: int = 3):
-        sub_docs = self.vectorstore.similarity_search(query, k=k)
-        ids = list(set(d.metadata[self.id_key] for d in sub_docs))
-        return self.docstore.mget(ids)
 
 
 connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"
@@ -59,7 +48,7 @@ store = InMemoryStore()
 id_key = "doc_id"
 
 # indexing the summaries in our vector store, whilst retaining the original documents in our document store:
-retriever = SimpleMultiVectorRetriever(
+retriever = MultiVectorRetriever(
     vectorstore=vectorstore,
     docstore=store,
     id_key=id_key,

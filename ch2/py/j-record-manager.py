@@ -1,7 +1,7 @@
 # this file is compatible with langchain v1.0.0 and version of langchain librerary more recents
 
 from dotenv import load_dotenv
-from langchain_community.indexes._sql_record_manager import SQLRecordManager
+from langchain_classic.indexes import SQLRecordManager
 from langchain_core.documents import Document
 from langchain_core.indexing import index
 from langchain_openai import OpenAIEmbeddings
@@ -44,7 +44,7 @@ docs = [
 # Index the documents
 index_1 = index(
     docs,
-    record_manager,  # pyright: ignore[reportArgumentType]
+    record_manager,
     vectorstore,
     cleanup="incremental",  # prevent duplicate documents
     source_id_key="source",  # use the source field as the source_id
@@ -55,7 +55,7 @@ print("Index attempt 1:", index_1)
 # second time you attempt to index, it will not add the documents again
 index_2 = index(
     docs,
-    record_manager,  # pyright: ignore[reportArgumentType]
+    record_manager,
     vectorstore,
     cleanup="incremental",
     source_id_key="source",
@@ -69,7 +69,7 @@ docs[0].page_content = "I just modified this document!"
 
 index_3 = index(
     docs,
-    record_manager,  # pyright: ignore[reportArgumentType]
+    record_manager,
     vectorstore,
     cleanup="incremental",
     source_id_key="source",

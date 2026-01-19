@@ -10,9 +10,10 @@ Afterwards, place `Chinook.db` in the same directory where this code is running.
 
 """
 
+from langchain_classic.chains.sql_database.query import create_sql_query_chain
 from langchain_community.tools import QuerySQLDatabaseTool
 from langchain_community.utilities import SQLDatabase
-from langchain.chains import create_sql_query_chain
+
 # replace this with the connection details of your db
 from langchain_openai import ChatOpenAI
 
