@@ -1,5 +1,5 @@
-from langchain_openai.chat_models import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai.chat_models import ChatOpenAI
 
 # both `template` and `model` can be reused many times
 
@@ -8,7 +8,7 @@ template = ChatPromptTemplate.from_messages(
         (
             "system",
             'Answer the question based on the context below. If the question cannot be answered using the information provided, answer with "I don\'t know".',
-        ),
+        ), # tuplas are a collection of inmutable elements
         ("human", "Context: {context}"),
         ("human", "Question: {question}"),
     ]

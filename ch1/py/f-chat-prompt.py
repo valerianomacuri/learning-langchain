@@ -1,5 +1,7 @@
 from langchain_core.prompts import ChatPromptTemplate
 
+# ChatPromptTemplate has `from_messages` method, yoy can pass a list of messages type tuple
+
 template = ChatPromptTemplate.from_messages(
     [
         (

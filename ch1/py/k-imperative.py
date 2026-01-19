@@ -1,6 +1,9 @@
-from langchain_openai.chat_models import ChatOpenAI
+from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import chain
+from langchain_openai.chat_models import ChatOpenAI
+
+load_dotenv()
 
 # the building blocks
 
@@ -24,6 +27,5 @@ def chatbot(values):
 
 
 # use it
-
 response = chatbot.invoke({"question": "Which model providers offer LLMs?"})
 print(response.content)

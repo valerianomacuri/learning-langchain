@@ -1,5 +1,8 @@
+from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai.chat_models import ChatOpenAI
+
+load_dotenv()
 
 model = ChatOpenAI()
 system_msg = SystemMessage(

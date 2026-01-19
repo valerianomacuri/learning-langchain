@@ -1,6 +1,9 @@
+from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import chain
 from langchain_openai.chat_models import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+
+load_dotenv()
 
 template = ChatPromptTemplate.from_messages(
     [
@@ -19,8 +22,12 @@ async def chatbot(values):
 
 
 async def main():
-    return await chatbot.ainvoke({"question": "Which model providers offer LLMs?"})
+    return await chatbot.ainvoke(
+        {"question": "Which model providers offer LLMs (Large Language Models)?"}
+    )
+
 
 if __name__ == "__main__":
     import asyncio
-    print(asyncio.run(main()))
+
+    print(asyncio.run(main()).content)

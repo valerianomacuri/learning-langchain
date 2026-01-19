@@ -1,12 +1,14 @@
 from langchain_core.prompts import PromptTemplate
 
+# you can pass dynamic values to the template
+
 template = PromptTemplate.from_template("""Answer the question based on the context below. If the question cannot be answered using the information provided, answer with "I don't know".
 
 Context: {context}
 
 Question: {question}
 
-Answer: """)
+Answer: """) 
 
 response = template.invoke(
     {
