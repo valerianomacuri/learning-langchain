@@ -1,4 +1,5 @@
 from typing import TypedDict
+
 from langgraph.graph import START, StateGraph
 
 
@@ -45,3 +46,6 @@ result = graph.invoke(initial_state)
 print(
     f"Result: {result}"
 )  # Should transform foo->bar, append "baz", then transform bar->foo
+
+# Visualize the graph
+print(graph.get_graph().draw_ascii())

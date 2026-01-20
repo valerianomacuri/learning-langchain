@@ -21,6 +21,7 @@ def subgraph_node(state: SubgraphState):
 
 subgraph_builder = StateGraph(SubgraphState)
 subgraph_builder.add_node("subgraph_node", subgraph_node)
+subgraph_builder.add_edge(START, "subgraph_node")
 # Additional subgraph setup would go here
 subgraph = subgraph_builder.compile()
 
@@ -35,3 +36,6 @@ graph = builder.compile()
 initial_state = {"foo": "hello"}
 result = graph.invoke(initial_state)
 print(f"Result: {result}")  # Should append "bar" to the foo value
+
+# Visualize the graph
+print(graph.get_graph().draw_ascii())
