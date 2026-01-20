@@ -2,15 +2,18 @@ import ast
 from typing import Annotated, TypedDict
 
 from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_core.callbacks import StdOutCallbackHandler
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 from langchain_core.vectorstores.in_memory import InMemoryVectorStore
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-
 from langgraph.graph import START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
+
+# we use rag to retrieve relevant tools because if we have more than 20 or 30 tools
+# llm have limitations to select which tool to use
 
 
 @tool
@@ -23,7 +26,7 @@ search = DuckDuckGoSearchRun()
 tools = [search, calculator]
 
 embeddings = OpenAIEmbeddings()
-model = ChatOpenAI(temperature=0.1)
+model = ChatOpenAI(temperature=0.1, callbacks=[StdOutCallbackHandler()], verbose=False)
 
 tools_retriever = InMemoryVectorStore.from_documents(
     [Document(tool.description, metadata={"name": tool.name}) for tool in tools],
@@ -38,13 +41,18 @@ class State(TypedDict):
 
 def model_node(state: State) -> State:
     selected_tools = [tool for tool in tools if tool.name in state["selected_tools"]]
-    res = model.bind_tools(selected_tools).invoke(state["messages"])
-    return {"messages": res}
+    res = model.bind_tools(selected_tools).invoke(
+        state["messages"]
+    )  # model use selected tools to answer
+    return {"messages": res}  #
 
 
+# select what tools to use
 def select_tools(state: State) -> State:
     query = state["messages"][-1].content
-    tool_docs = tools_retriever.invoke(query)
+    tool_docs = tools_retriever.invoke(
+        query
+    )  # execute semantic search to find tool that match with user query
     return {"selected_tools": [doc.metadata["name"] for doc in tool_docs]}
 
 
